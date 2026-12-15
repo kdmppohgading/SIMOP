@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stok Opname KDKMP</title>
+<?!= include_('Css'); ?>
+</head>
+<body>
+<a class="skip" href="#konten">Lewati ke konten</a>
+<div id="gerbang" class="gerbang" role="dialog" aria-modal="true" aria-labelledby="gerbangJudul" hidden>
+  <div><h2 id="gerbangJudul">Masukkan kode tim</h2>
+  <label for="gerbangKode">Kode dari admin koperasi</label>
+  <input id="gerbangKode" type="password" autocomplete="current-password">
+  <p id="gerbangErr" class="err" role="alert"></p>
+  <button id="gerbangBtn" class="btn" type="button">Lanjut</button></div>
+</div>
+<header>
+  <h1 id="brand" aria-label="SIMOP KDKMP">
+    <svg class="logo" width="36" height="36" viewBox="0 0 72 72" aria-hidden="true"><path d="M8 58 C36 58 36 14 64 14" fill="none" stroke-width="9" stroke-linecap="round"/><circle cx="64" cy="14" r="7"/></svg>
+    <span class="brand-t"><span class="wm"><b>simop</b><i>kdkmp</i></span><span class="wil" id="wil"></span></span>
+  </h1>
+  
+  <div class="hbtns"><button class="icobtn" id="btnTheme" aria-label="Ganti tema terang atau gelap">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+  <button class="icobtn" id="btnRefresh" aria-label="Muat ulang data">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+  </button></div>
+  <span id="chip" class="badge">Memuat…</span>
+  <nav role="tablist" aria-label="Menu utama">
+    <button role="tab" id="tab-hitung" aria-controls="hitung" aria-selected="true" data-t="hitung">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6a1 1 0 0 1 1 1v2H8V4a1 1 0 0 1 1-1z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="m9 14 2 2 4-4"/></svg>
+      <span>Hitung</span>
+    </button>
+    <button role="tab" id="tab-admin" aria-controls="admin" aria-selected="false" data-t="admin">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/></svg>
+      <span>Admin</span>
+    </button>
+    <button role="tab" id="tab-laporan" aria-controls="laporan" aria-selected="false" data-t="laporan">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+      <span>Laporan</span>
+    </button>
+  
+    <button role="tab" id="tab-arsip" aria-controls="arsip" aria-selected="false" data-t="arsip">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>
+      <span>Arsip</span>
+    </button>
+  </nav>
+</header>
+
+<main id="konten" tabindex="-1">
+<div class="alert" id="net" role="alert" hidden style="margin-bottom:14px;border-color:var(--destructive)"><span class="badge bad">Offline</span><span>Tidak ada koneksi internet. Hitungan ditahan di perangkat ini dan dikirim otomatis saat tersambung.</span></div>
+<div class="alert" id="antre" role="status" hidden style="margin-bottom:14px"><span class="badge warn" id="antreBadge"></span><span id="antreTxt" style="flex:1"></span><button class="btn alt" id="antreBtn"></button></div>
+<div class="alert" id="cfgWarn" hidden style="margin-bottom:14px"><span class="badge warn">Belum diatur</span><span>Nama desa/kelurahan belum diisi.</span><button class="btn alt" id="btnGoIdn">Atur sekarang</button></div>
+<!-- HITUNG -->
+<section id="hitung" role="tabpanel" aria-labelledby="tab-hitung">
+  <div class="card">
+    <label for="petugas" style="margin-top:0">Nama petugas</label>
+    <select id="petugas" aria-describedby="ePetugas"></select>
+    <p id="ePetugas" class="err" role="alert"></p>
+    <div id="pinPWrap" hidden>
+      <label for="pinP">PIN petugas</label>
+      <input id="pinP" type="password" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-describedby="ePinP">
+    </div>
+    <p id="ePinP" class="err" role="alert"></p>
+    <p id="sesiInfo" class="mu" style="margin:12px 0 0"></p>
+    <div class="bar" role="progressbar" aria-label="Progres penghitungan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barWrap"><i id="prog" style="width:0"></i></div>
+    <div id="progTxt" class="mu"></div>
+    <button class="btn" id="btnHitung" hidden></button>
+  </div>
+  <div id="skel" hidden><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+  <div id="listWrap" hidden>
+    <label for="cari" class="sr">Cari produk</label>
+    <div class="cariBaris"><input id="cari" type="search" placeholder="Cari atau scan barcode" autocomplete="off" enterkeyhint="go"><button type="button" class="btn alt" id="btnFilter" aria-expanded="false" aria-controls="panelFilter">Filter</button></div>
+    <div id="panelFilter" hidden>
+    <label for="urutH">Urutkan</label><select id="urutH"><option value="belum">Belum dihitung dulu</option><option value="nama">Nama A–Z</option><option value="namaz">Nama Z–A</option><option value="prin">Produsen A–Z</option><option value="sku">SKU</option></select>
+    <label for="bagian">Bagian saya</label><select id="bagian"></select>
+    </div>
+    <div class="seg" role="group" aria-label="Filter status"><button aria-pressed="true" data-f="all">Semua</button><button aria-pressed="false" data-f="todo">Belum</button><button aria-pressed="false" data-f="done">Sudah</button></div>
+    <div id="list"></div>
+    <button class="btn alt more" id="btnMore" hidden></button>
+  </div>
+</section>
+
+<!-- ADMIN -->
+<section id="admin" role="tabpanel" aria-labelledby="tab-admin" hidden>
+  <div class="card" id="cardSetup" hidden>
+    <h2>Penyiapan awal</h2>
+    <p class="mu" id="setupTxt"></p>
+    <div id="setPinWrap" hidden><label for="setPin1" style="margin-top:0">PIN admin (minimal 6 karakter)</label>
+    <input id="setPin1" class="pinmask" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40"></div>
+    <div class="err" id="eSetup" role="alert"></div>
+    <div class="actions"><button class="btn" id="btnSetup"></button></div>
+  </div>
+  <div class="card" id="cardLogin">
+    <h2>Masuk admin</h2>
+    <label for="pin" style="margin-top:0">PIN admin</label>
+    <div class="pinrow">
+      <input id="pin" class="pinmask" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="pinHelp ePinMasuk">
+      <button class="btn alt" type="button" data-lihat="pin" aria-pressed="false">Lihat</button>
+    </div>
+    <div class="err" id="ePinMasuk" role="alert"></div>
+    <div class="help" id="pinHelp">PIN diatur pemilik lewat kartu Penyiapan awal di halaman ini. Sesi admin berakhir otomatis setelah 15 menit tidak dipakai.</div>
+    <div class="actions"><button class="btn" id="btnMasuk">Masuk</button></div>
+  </div>
+  <div class="alert" id="adminAktif" hidden style="margin-bottom:16px"><span class="badge ok">Admin aktif</span><span>Berakhir otomatis setelah 15 menit.</span><button class="btn alt" id="btnKeluar" style="margin-left:auto">Keluar</button></div>
+  <div id="adminBody" hidden>
+    <div class="card">
+      <h2>PIN petugas</h2>
+      <label for="ppNama">Petugas</label><select id="ppNama"></select>
+      <label for="ppPin">PIN baru (minimal 6 angka)</label><input id="ppPin" type="password" inputmode="numeric" autocomplete="new-password">
+      <div class="actions"><button type="button" class="btn" id="ppSimpan">Simpan PIN</button></div>
+    </div>
+
+  
+
+  
+
+  <details class="card" id="dSiap" open>
+    <summary>Kesiapan operasional <span class="badge" id="siapSkor" style="margin-left:10px">…</span></summary>
+    <div id="siapOut" aria-live="polite"></div>
+    <div class="actions"><button class="btn alt" id="btnSiap">Periksa ulang</button></div>
+  </details>
+
+  <div class="card">
+    <h2>Sesi stok opname</h2>
+    <div id="admSesi" class="mu">Memuat…</div>
+    <div id="admAksi"></div>
+  </div>
+
+  <div class="card" id="cardBaru" hidden>
+    <h2>Mulai sesi baru</h2>
+    <div class="row">
+      <div><label for="mode" style="margin-top:0">Mode</label>
+        <select id="mode"><option value="FULL">Full (semua SKU aktif)</option><option value="ACAK">Acak (cycle count)</option></select></div>
+      <div id="jmlWrap" hidden><label for="jml" style="margin-top:0">Jumlah SKU</label><input id="jml" type="number" inputmode="numeric" min="1" step="1" value="50"></div>
+    </div>
+    <label for="pembuat">Dibuat oleh</label>
+    <select id="pembuat"></select>
+    <div class="actions"><button class="btn" id="btnMulai">Mulai sesi</button></div>
+  </div>
+
+  <details class="card" id="dOH">
+    <summary>Stok sistem (on hand dari kasir)</summary>
+    <p class="mu">Isi sebelum menekan “Selesai hitung”. Nilainya dikunci ke laporan pada saat itu.</p>
+    <div class="actions"><button class="btn alt" id="btnOH">Muat data stok sistem</button></div>
+    <div id="ohWrap" hidden>
+      <details style="margin-top:10px"><summary class="sumlink">Isi massal dari Excel atau CSV kasir</summary>
+        <p class="mu">Dua kolom: SKU lalu On hand. Hasilnya tampil di tabel dan baru tersimpan setelah Anda menekan Simpan perubahan.</p>
+        <input id="ohFile" type="file" accept=".csv,.tsv,.txt" aria-label="Pilih file CSV stok sistem">
+        <label for="ohTxt">Atau tempel sel dari Excel</label><textarea id="ohTxt" spellcheck="false"></textarea>
+        <div class="actions"><button type="button" class="btn alt" id="btnOHPaste">Terapkan ke tabel</button></div>
+      </details>
+      <div class="ohbar">
+        <div><label for="ohCari">Cari produk</label><input id="ohCari" type="search" autocomplete="off" placeholder="Nama, SKU, atau produsen"></div>
+        <div><label for="ohSort">Urutkan</label><select id="ohSort"><option value="asli">Urutan data master</option><option value="nama:1">Nama A–Z</option><option value="nama:-1">Nama Z–A</option><option value="sku:1">SKU terkecil</option><option value="sku:-1">SKU terbesar</option><option value="prin:1">Produsen A–Z</option><option value="oh:1">Stok paling sedikit</option><option value="oh:-1">Stok paling banyak</option></select></div>
+      </div>
+      <div class="seg" role="group" aria-label="Saring stok sistem" id="ohSeg"><button type="button" data-o="all" aria-pressed="true">Semua</button><button type="button" data-o="nol" aria-pressed="false">Stok 0</button><button type="button" data-o="ubah" aria-pressed="false">Diubah</button></div>
+      <div class="tblw" tabindex="0" role="region" aria-label="Daftar stok sistem" style="max-height:55vh;margin-top:10px"><table><thead><tr id="ohHead"><th scope="col" class="csku" data-k="sku"><button type="button">SKU</button></th><th scope="col" data-k="nama"><button type="button">Produk</button></th><th scope="col" data-k="oh"><button type="button">On hand</button></th></tr></thead><tbody id="ohBody"></tbody></table></div>
+      <div class="help" id="ohInfo" aria-live="polite"></div>
+      <button type="button" class="btn alt more" id="ohMore" hidden>Tampilkan 100 lagi</button>
+      <div class="help">Tekan Enter atau panah bawah untuk pindah ke produk berikutnya.</div>
+      <div class="actions ohsave"><button type="button" class="btn alt" id="btnOHUndo" disabled>Batalkan perubahan</button><button type="button" class="btn" id="btnOHSave" disabled>Simpan perubahan</button></div>
+    </div>
+  </details>
+
+  <details class="card">
+    <summary>Produk: tambah, ubah, impor</summary>
+    <div class="row">
+      <div><label for="pSku">SKU / Barcode</label><input id="pSku" autocomplete="off"></div>
+      <div><label for="pNama">Nama produk</label><input id="pNama" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <div><label for="pPrin">Produsen / Principle</label><input id="pPrin" autocomplete="off"></div>
+      <div><label for="pPt">PT</label><input id="pPt" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <div><label for="pIsi">Pcs per karton</label><input id="pIsi" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
+      <div><label for="pOh">On hand awal (pcs)</label><input id="pOh" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
+    </div>
+    <label for="pAktif">Status</label><select id="pAktif"><option value="YA">Aktif</option><option value="TIDAK">Nonaktif (tidak ikut sesi baru)</option></select>
+    <div class="actions"><button class="btn alt" id="btnAddBatal">Batal ubah</button><button class="btn" id="btnAdd">Simpan produk</button></div>
+    <h2 style="margin-top:22px">Daftar produk</h2>
+    <div class="actions" style="margin-top:0"><button class="btn alt" id="btnPrdMuat">Muat daftar produk</button><button class="btn alt" id="btnTpl">Unduh templat CSV</button></div>
+    <div id="prdWrap" hidden>
+      <div id="prdBar"></div>
+      <div class="tblw" tabindex="0" role="region" aria-label="Daftar produk" style="max-height:50vh;margin-top:10px"><table><tbody id="prdBody"></tbody></table></div>
+      <div class="help" id="prdInfo" aria-live="polite"></div>
+    </div>
+    <h2 style="margin-top:22px">Impor dari Excel atau CSV</h2>
+    <p class="mu">Urutan kolom: SKU, Nama, Produsen, PT, Isi karton, On hand (boleh kosong), Aktif (boleh kosong). SKU yang sudah ada diperbarui, yang baru ditambahkan. Di Excel, format kolom SKU sebagai Teks agar barcode panjang tidak berubah.</p>
+    <input id="impFile" type="file" accept=".csv,.tsv,.txt" aria-label="Pilih file CSV">
+    <label for="impTxt">Atau tempel sel dari Excel di sini</label><textarea id="impTxt" spellcheck="false"></textarea>
+    <div class="help" id="impInfo" aria-live="polite"></div>
+    <div class="actions"><button class="btn alt" id="btnImpCek">Periksa</button><button class="btn" id="btnImpOk" disabled>Impor</button></div>
+  </details>
+
+  <details class="card" id="dPet">
+    <summary>Petugas</summary>
+    <p class="mu">Penghitung memilih nama di tab Hitung. Approver menyetujui sesi.</p>
+    <div id="petBar"></div><div id="petList" aria-live="polite" style="margin-top:10px"></div>
+    <div class="row">
+      <div><label for="ptNama">Nama</label><input id="ptNama" maxlength="60" autocomplete="off"></div>
+      <div><label for="ptPeran">Peran</label><select id="ptPeran"><option value="PENGHITUNG">Penghitung</option><option value="APPROVER">Approver</option></select></div>
+    </div>
+    <div class="actions"><button class="btn alt" id="btnPetBatal" hidden>Batal</button><button class="btn" id="btnPetSimpan">Tambah petugas</button></div>
+  </details>
+
+  <details class="card" id="dSys">
+    <summary>Kesehatan sistem</summary>
+    <p class="mu">Jalankan sebelum mulai operasional dan secara berkala.</p>
+    <div class="actions"><button class="btn alt" id="btnCek">Periksa data master</button><button class="btn alt" id="btnKap">Cek kapasitas</button></div>
+    <div class="actions"><button class="btn alt" id="btnBak">Cadangkan sekarang</button><button class="btn alt" id="btnJad">Pasang jadwal otomatis</button><button class="btn alt" id="btnUjiBak">Uji pemulihan cadangan</button></div>
+    <div id="sysOut" aria-live="polite" style="margin-top:12px"></div>
+    <h2 style="margin-top:20px">Bersihkan data lama</h2>
+    <p class="mu">Menghapus data mentah sesi yang sudah selesai. Arsip SO tidak ikut terhapus.</p>
+    <label for="rapHari">Lebih lama dari (hari, minimal 30)</label>
+    <input id="rapHari" type="number" inputmode="numeric" min="30" step="1" value="60">
+    <div class="actions"><button class="btn bad" id="btnRap">Bersihkan sekarang</button></div>
+  </details>
+
+  <details class="card" id="dAdm">
+    <summary>Akun admin</summary>
+    <p class="mu">Tiap admin memakai PIN sendiri sehingga riwayat aktivitas mencatat nama yang benar. Setelah semua punya akun, ganti PIN bersama lama.</p>
+    <div id="admBar"></div><div id="admList" style="margin-top:10px"></div>
+    <div class="row"><div><label for="admNama">Nama admin</label><input id="admNama" maxlength="40" autocomplete="off"></div><div><label for="admPin">PIN (minimal 6 karakter)</label><input id="admPin" class="pinmask" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"></div></div>
+    <div class="err" id="eAdm" role="alert"></div>
+    <div class="actions"><button class="btn" id="btnAdm">Tambah akun admin</button></div>
+  </details>
+
+  <details class="card" id="dUat">
+    <summary>Uji penerimaan (UAT) <span class="badge" id="uatSkor" style="margin-left:10px">0</span></summary>
+    <p class="mu">Jalankan tiap butir di salinan spreadsheet dengan data contoh, lalu tandai lulus. Dicatat bersama nama admin dan waktu.</p>
+    <div id="uatBar"></div><div id="uatBody" style="margin-top:10px"></div>
+  </details>
+
+  <details class="card" id="dLog">
+    <summary>Riwayat aktivitas</summary>
+    <p class="mu">Jejak audit: siapa melakukan apa dan kapan (300 catatan terakhir).</p>
+    <div class="actions" style="margin-top:0"><button class="btn alt" id="btnLog">Muat riwayat</button></div>
+    <div id="logWrap" hidden><div id="logBar"></div>
+      <div class="tblw" tabindex="0" role="region" aria-label="Riwayat aktivitas" style="max-height:50vh;margin-top:10px"><table><tbody id="logBody"></tbody></table></div>
+      <div class="help" id="logInfo" aria-live="polite"></div></div>
+  </details>
+
+  <details class="card" id="dIdn">
+    <summary>Identitas koperasi</summary>
+    <p class="mu">Nama ini tampil di judul halaman, header, dan laporan cetak. Atur sekali untuk tiap instalasi.</p>
+    <div class="row">
+      <div><label for="iJenis" style="margin-top:0">Jenis wilayah</label><select id="iJenis"><option>Desa</option><option>Kelurahan</option></select></div>
+      <div style="flex:2"><label for="iNama" style="margin-top:0">Nama desa / kelurahan</label><input id="iNama" maxlength="60" autocomplete="off" placeholder="Contoh: Sukamaju"><div class="err" id="eNama"></div></div>
+    </div>
+    <div class="row">
+      <div><label for="iKec">Kecamatan (opsional)</label><input id="iKec" maxlength="60" autocomplete="off"></div>
+      <div><label for="iKab">Kabupaten / Kota (opsional)</label><input id="iKab" maxlength="60" autocomplete="off"></div>
+    </div>
+    <label for="iWa">Nomor WhatsApp tujuan laporan (opsional)</label>
+    <input id="iWa" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="Contoh: 081234567890">
+    <div class="help">Isi untuk mengirim ke satu nomor. Kosongkan jika ingin memilih kontak atau grup saat mengirim.</div>
+    <div class="calc" aria-live="polite"><span>Judul halaman</span><b id="iPrev"></b></div>
+    <div class="actions"><button class="btn" id="btnIdn">Simpan identitas</button></div>
+  </details>
+
+  <details class="card" id="dPin">
+    <summary>Ganti PIN admin</summary>
+    <p class="mu">Gunakan minimal 6 karakter. PIN lama diambil dari sesi admin yang sedang aktif.</p>
+    <label for="pinBaru" style="margin-top:0">PIN baru</label>
+    <div class="pinrow"><input id="pinBaru" class="pinmask" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40"><button class="btn alt" type="button" data-lihat="pinBaru,pinUlang" aria-pressed="false">Lihat</button></div>
+    <label for="pinUlang">Ulangi PIN baru</label>
+    <input id="pinUlang" class="pinmask" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40">
+    <div class="err" id="ePin" role="alert"></div>
+    <div class="actions"><button class="btn" id="btnPin">Ganti PIN</button></div>
+  </details>
+  </div>
+</section>
+
+<!-- LAPORAN -->
+<section id="laporan" role="tabpanel" aria-labelledby="tab-laporan" hidden>
+  <div class="card butuhAdmin">
+    <h2>Perlu masuk admin</h2>
+    <p class="mu">Masukkan PIN admin untuk melihat laporan.</p>
+    <button type="button" class="btn keAdmin">Masuk admin</button>
+  </div>
+  <div class="card">
+    <div class="row"><div><label for="selStatus" style="margin-top:0">Status sesi</label><select id="selStatus"><option value="">Semua status</option><option>SELESAI</option><option>MENUNGGU APPROVAL</option><option>BERJALAN</option><option>DIBATALKAN</option></select></div><div><label for="selUrut" style="margin-top:0">Urutkan</label><select id="selUrut"><option value="baru">Terbaru dulu</option><option value="lama">Terlama dulu</option></select></div></div>
+    <label for="selSesi">Pilih sesi</label>
+    <select id="selSesi"></select>
+    <div class="help">Butuh masuk admin (tab Admin).</div>
+    <div class="actions">
+      <button class="btn" id="btnLap">Tampilkan laporan</button>
+      <button class="btn alt" id="btnCsv" disabled>Unduh CSV</button>
+      <a class="btn alt" id="lnkSheet" target="_blank" rel="noopener" hidden>Buka spreadsheet</a>
+    </div>
+  </div>
+  <div class="card" id="waBox" hidden>
+    <h2>Ringkasan untuk WhatsApp</h2>
+    <pre class="wa" id="waTxt"></pre>
+    <div class="help" id="waTo"></div>
+    <div class="actions">
+      <a class="btn" id="btnWA" target="_blank" rel="noopener">Kirim ke WhatsApp</a>
+      <button class="btn alt" id="btnWACopy">Salin teks</button>
+    </div>
+  </div>
+  <div id="lapBar" hidden></div>
+  <div id="lapOut" aria-live="polite"></div>
+</section>
+
+<!-- ARSIP & AGRINAS -->
+<section id="arsip" role="tabpanel" aria-labelledby="tab-arsip" hidden>
+  <div class="card butuhAdmin">
+    <h2>Perlu masuk admin</h2>
+    <p class="mu">Masukkan PIN admin untuk membuka arsip.</p>
+    <button type="button" class="btn keAdmin">Masuk admin</button>
+  </div>
+  <div class="card">
+    <h2>Laporan Agrinas (Senin dan Jumat)</h2>
+    <p class="mu">Data yang dikirim adalah SO pada tanggal laporan saja.</p>
+    <label for="aTgl" style="margin-top:0">Tanggal laporan</label>
+    <input id="aTgl" type="date"><div class="help" id="aHari"></div>
+    <div class="actions">
+      <button class="btn" id="btnAgShow">Tampilkan data tanggal ini</button>
+      <button class="btn alt" id="btnAgCatat" disabled>Catat sebagai laporan Agrinas</button>
+      <button class="btn alt" id="btnAgUnduh" disabled>Unduh data Agrinas (CSV)</button>
+    </div>
+    <div class="help" id="aInfo"></div>
+  </div>
+  <div class="card">
+    <h2>Arsip SO per tanggal</h2>
+    <div class="row">
+      <div><label for="aDari" style="margin-top:0">Dari tanggal</label><input id="aDari" type="date"></div>
+      <div><label for="aSampai" style="margin-top:0">Sampai tanggal</label><input id="aSampai" type="date"></div>
+      <div><label for="aMode" style="margin-top:0">Isi data</label><select id="aMode"><option value="SEMUA">Semua hasil per tanggal</option><option value="TERBARU">Terbaru per SKU</option></select></div>
+    </div>
+    <div class="help">Butuh masuk admin (tab Admin).</div>
+    <div class="actions">
+      <button class="btn" id="btnArsip">Tampilkan</button>
+      <button class="btn alt" id="btnArsipCsv" disabled>Unduh CSV</button>
+    </div>
+  </div>
+  <div id="aWrap" hidden><h2>Ringkasan per tanggal</h2><div id="aRingBar"></div><div id="aRing"></div><h2 id="aDetH" style="margin-top:18px"></h2><div id="aBar"></div></div>
+  <div id="aOut" aria-live="polite"></div>
+</section>
+</main>
+<footer id="ft" class="mu"></footer>
+
+<!-- Form hitung -->
+<div class="dlg" id="dlg">
+  <div class="panel hit" role="dialog" aria-modal="true" aria-labelledby="fNama">
+    <div class="hit-head">
+      <div><h2 id="fNama"></h2><div class="mu" id="fMeta"></div></div>
+      <button type="button" class="icobtn" id="fBatal" aria-label="Tutup">✕</button>
+    </div>
+    <div class="hit-body">
+      <div class="mu" id="fPos" aria-live="polite"></div>
+      <div class="f"><label for="fGro">Stok grocery</label><span class="hsl" id="hGro"></span><input id="fGro" type="text" autocomplete="off" placeholder="0" aria-describedby="hGro"></div>
+      <div class="f"><label for="fGud">Gudang</label><span class="hsl" id="hGud"></span><input id="fGud" type="text" autocomplete="off" placeholder="0" aria-describedby="hGud"></div>
+      <div class="f"><label for="fRus">Produk rusak</label><span class="hsl" id="hRus"></span><input id="fRus" type="text" autocomplete="off" placeholder="0" aria-describedby="hRus"></div>
+      <div class="err" id="fErr" role="alert"></div>
+      <div class="help" id="fHint" hidden>Enter: kolom berikutnya. Ctrl+Enter: langsung simpan.</div>
+      <button type="button" class="btn alt more" id="fOpsi" aria-expanded="false" aria-controls="opsi"></button>
+      <div id="opsi" hidden>
+        <div class="row">
+          <div><label for="fPo">Tgl PO</label><input id="fPo" type="text" autocomplete="off" placeholder="hh/bb/tt"><div class="help" id="hPo"></div></div>
+          <div><label for="fExp">Tgl expired</label><input id="fExp" type="text" autocomplete="off" placeholder="hh/bb/tt"><div class="help" id="hExp"></div></div>
+        </div>
+        <button type="button" class="btn alt" id="fPoLalu" hidden></button>
+        <label for="fKet">Keterangan</label>
+        <input id="fKet" autocomplete="off" maxlength="200" enterkeyhint="done">
+      </div>
+    </div>
+    <div class="hit-foot">
+      <div class="totbar"><div class="tot" aria-live="polite"><span>Total fisik</span><span><b id="cT">0</b> pcs</span></div><button type="button" class="btn alt" id="kKtn" hidden></button></div>
+      <div id="pad" hidden><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="back" aria-label="Hapus satu angka">⌫</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="×" aria-label="Kali">×</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="+" aria-label="Tambah">+</button><button type="button" data-k="clear" aria-label="Kosongkan isian">C</button><button type="button" data-k="0">0</button><button type="button" data-k="next" class="wide">Kolom berikut ↓</button></div>
+      <div class="nav3">
+        <button type="button" class="btn alt" id="fPrev">‹ Sebelumnya</button>
+        <button type="button" class="btn alt" id="fKosong">Stok habis</button>
+        <button type="button" class="btn alt" id="fLewat">Lewati ›</button>
+      </div>
+      <button type="button" class="btn" id="fLanjut"></button>
+    </div>
+  </div>
+</div>
+<div class="dlg" id="dlgK">
+  <div class="panel" role="alertdialog" aria-modal="true" aria-labelledby="kJudul" aria-describedby="kPesan" style="max-width:440px">
+    <h2 id="kJudul"></h2>
+    <p id="kPesan" style="font-size:15px"></p>
+    <div class="actions"><button class="btn alt" id="kBatal">Batal</button><button class="btn" id="kOk">Lanjutkan</button></div>
+  </div>
+</div>
+<div id="toast" aria-live="polite" role="status"></div>
+
+<?!= include_('App'); ?>
+</body>
+</html>
